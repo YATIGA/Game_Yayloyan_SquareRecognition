@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Локальный рейтинг игроков и итоги игры.">
+  <title>Распознавание квадратов — Рейтинг</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script defer src="../js/storage.js"></script>
+  <script defer src="../js/rating.js"></script>
+</head>
+<body>
+  <header class="header"><nav class="nav" aria-label="Основное меню">
+    <a class="brand" href="../index.html">КВАДРАТЫ</a>
+    <div class="nav__links"><a href="../index.html">Главная</a><a href="rating.html" aria-current="page">Рейтинг</a></div>
+  </nav></header>
+  <main class="container rating">
+    <p class="eyebrow">ИТОГИ / ЛОКАЛЬНЫЙ РЕЙТИНГ</p><h1>Результаты</h1>
+    <section id="last-result" class="panel result" hidden aria-labelledby="result-title"><div><h2 id="result-title">Последняя игра</h2><p id="result-summary"></p></div><strong id="result-score" class="result__score"></strong></section>
+    <section class="panel" aria-labelledby="rating-title">
+      <div class="board__heading"><h2 id="rating-title">Таблица игроков</h2><label>Сортировка <select id="sort"><option value="score">По баллам</option><option value="level">По пройденным уровням</option><option value="date">По дате</option></select></label></div>
+      <p class="muted">Отображаются все завершённые игровые сессии этого браузера.</p>
+      <div class="table-wrap"><table><thead><tr><th scope="col">№</th><th scope="col">Игрок</th><th scope="col">Баллы</th><th scope="col">Уровни</th><th scope="col">Дата</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <p id="rating-message" class="message" role="status"></p>
+      <div class="actions"><button id="again" class="button button--primary" hidden>Играть снова</button><a class="button" href="../index.html">Ввести новое имя</a><button id="clear" class="button button--danger">Очистить рейтинг</button></div>
+    </section>
+  </main>
+  <footer class="footer container">Результаты хранятся только в данном браузере</footer>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Игра на внимание и пространственное мышление: найди одинаковые цветные квадраты.">
+  <title>Распознавание квадратов — Главная</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/home.js"></script>
+</head>
+<body>
+  <header class="header"><nav class="nav" aria-label="Основное меню">
+    <a class="brand" href="index.html">КВАДРАТЫ</a>
+    <div class="nav__links"><a href="index.html" aria-current="page">Главная</a><a href="pages/rating.html">Рейтинг</a></div>
+  </nav></header>
+  <main class="container">
+    <section class="hero">
+        <h1>Распознавание квадратов</h1>
+        <p>Найди точную копию образца среди цветных мозаик. Не дай поворотам сбить себя с толку.</p>
+        <form id="login" class="login">
+          <label for="name">Имя игрока</label>
+          <input id="name" name="name" maxlength="24" required placeholder="Например, Алексей" autocomplete="nickname">
+          <button class="button button--primary" type="submit">Начать игру <span aria-hidden="true">→</span></button>
+          <p id="login-message" class="message" role="status"></p>
+        </form>
+    </section>
+    <section class="rules" aria-labelledby="rules-title">
+      <h2 id="rules-title">Три уровня. Одна цель.</h2>
+      <div class="level-list">
+        <article class="level-card"><span class="eyebrow">01 / ОСНОВЫ</span><h3>Наблюдатель</h3><p>3×3, 2 цвета, 6 вариантов. Выбирай одним кликом. 35 секунд на раунд.</p></article>
+        <article class="level-card"><span class="eyebrow">02 / ПОВОРОТЫ</span><h3>Исследователь</h3><p>4×4 и 5×5, 3 цвета, 10 одинаковых фигур с крупными и мелкими клетками. У четырёх фигур часть рисунка скрыта: дважды нажми правую кнопку мыши. Половина прыгает, половина качается на ±20°. Клик или Q–T / A–G — в сравнение; двойной клик или подтверждение — ответ. 30 секунд.</p></article>
+        <article class="level-card"><span class="eyebrow">03 / ДИНАМИКА</span><h3>Мастер</h3><p>6×6, 4 цвета, 15 одинаковых фигур с крупными и мелкими клетками. Прыжки, качание ±30°, движение по кругу и независимые повороты. ЛКМ или стрелки — выбор. Перетащи фигуру или нажми C: с вероятностью 50% она попадёт в сравнение, иначе обменяется местами с другой. Enter или кнопка — ответ. 25 секунд.</p></article>
+      </div>
+      <p class="rules__note">На каждом уровне 4 раунда. Для перехода нужно не менее 3 верных ответов. Ошибка или истечение времени дают штраф. Поворот на 90°, 180° или 270° не меняет правильный ответ. Зеркальное отражение не считается совпадением.</p>
+      <details><summary>Демонстрация для преподавателя</summary><p>Просмотр любого уровня без прохождения предыдущих. Демонстрационные результаты не попадают в рейтинг. После завершения — возврат на главную.</p><div class="actions"><button class="button" data-demo="0">Уровень 1</button><button class="button" data-demo="1">Уровень 2</button><button class="button" data-demo="2">Уровень 3</button></div></details>
+    </section>
+  </main>
+  <footer class="footer container">Учебный проект · СПбПУ · 2026</footer>
+</body>
+</html>

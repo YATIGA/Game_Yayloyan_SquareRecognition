@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Игровое поле распознавания цветных квадратов.">
+  <title>Распознавание квадратов — Игра</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script defer src="../js/storage.js"></script>
+  <script defer src="../js/squares.js"></script>
+  <script defer src="../js/game.js"></script>
+</head>
+<body class="game-page">
+  <header class="header"><nav class="nav" aria-label="Основное меню">
+    <a class="brand" href="../index.html" data-exit="home">КВАДРАТЫ</a>
+    <div class="nav__links"><a href="../index.html" data-exit="home">Главная</a><a href="rating.html" data-exit="rating">Рейтинг</a></div>
+  </nav></header>
+  <main class="container game">
+    <div class="game__heading"><div><p id="level-label" class="eyebrow">УРОВЕНЬ</p><h1 id="level-title">Игра</h1></div><button class="button" id="finish" type="button">Завершить</button></div>
+    <section class="stats" aria-label="Текущее состояние игры">
+      <div><span>Игрок</span><strong id="player">—</strong></div><div><span>Раунд</span><strong id="round">1 / 4</strong></div><div><span>Верно</span><strong id="correct">0 / 4</strong></div><div><span>Баллы</span><strong id="score">0</strong></div><div><span>Время</span><strong id="time">00:00</strong></div>
+    </section>
+    <progress id="timer" max="35" value="35" aria-label="Оставшееся время раунда"></progress>
+    <div class="game__layout">
+      <section class="reference panel" aria-labelledby="reference-title">
+        <div class="samples">
+          <section id="comparison" hidden>
+            <h2>Сравнение</h2>
+            <div id="compare" class="sample dropzone" role="img" aria-label="Область сравнения"></div>
+            <button class="button" id="rotate-compare" type="button" disabled>↻ Повернуть</button>
+          </section>
+          <section>
+            <h2 id="reference-title">Образец</h2>
+            <div id="target" class="sample" role="img" aria-label="Образец"></div>
+            <button class="button" id="rotate" type="button">↻ Повернуть (R)</button>
+          </section>
+        </div>
+        <div class="reference__details">
+          <p id="instruction" class="muted"></p><p id="points" class="muted"></p>
+        </div>
+      </section>
+      <section class="panel board" aria-labelledby="board-title">
+        <div class="board__heading"><h2 id="board-title">Варианты</h2><span id="board-info" class="eyebrow"></span></div>
+        <div id="options" class="options" role="group" aria-label="Варианты квадратов"></div>
+        <div class="board__bottom">
+          <p id="feedback" class="message" role="status" aria-live="polite"></p>
+          <div class="actions"><button class="button button--primary" id="confirm-answer" type="button" hidden disabled>Подтвердить</button></div>
+        </div>
+      </section>
+    </div>
+    <dialog id="level-dialog" aria-labelledby="dialog-title">
+      <h2 id="dialog-title">Уровень завершён</h2><p id="dialog-text"></p><div class="actions"><button id="next-level" class="button button--primary">Следующий уровень →</button><button id="result" class="button">К результатам</button></div>
+    </dialog>
+  </main>
+</body>
+</html>
