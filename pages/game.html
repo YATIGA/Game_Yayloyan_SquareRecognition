@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Игровое поле распознавания цветных квадратов.">
   <title>Распознавание квадратов — Игра</title>
+  <link rel="preload" as="image" href="../assets/emojis.png">
   <link rel="stylesheet" href="../css/style.css">
   <script defer src="../js/storage.js"></script>
   <script defer src="../js/squares.js"></script>
@@ -52,5 +53,6 @@
       <h2 id="dialog-title">Уровень завершён</h2><p id="dialog-text"></p><div class="actions"><button id="next-level" class="button button--primary">Следующий уровень →</button><button id="result" class="button">К результатам</button></div>
     </dialog>
   </main>
+  <div id="answer-effect" class="answer-effect" aria-hidden="true" hidden><strong id="answer-title"></strong></div>
 </body>
 </html>

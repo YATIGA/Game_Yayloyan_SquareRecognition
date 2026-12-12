@@ -34,6 +34,50 @@ function setFeedback(text, error = false) {
   $('feedback').classList.toggle('is-error', error);
 }
 
+// Один набор из 48 элементов на всю игру, одна картинка с шестью эмоциями.
+const effectEmojis = [];
+const emojiAtlas = new Image();
+
+function initAnswerEffect() {
+  emojiAtlas.src = '../assets/emojis.png';
+  emojiAtlas.decode().catch(() => {});
+  const effect = $('answer-effect');
+  for (let i = 0; i < 48; i++) {
+    const emoji = document.createElement('span');
+    effectEmojis.push(emoji);
+    effect.append(emoji);
+  }
+}
+
+// Готовим случайные параметры заранее, до запуска таймера раунда.
+function prepareAnswerEffect() {
+  for (let layer = 0; layer < 4; layer++) {
+    const positions = shuffle(Array.from({ length: 12 }, (_, i) => i));
+    for (let i = 0; i < positions.length; i++) {
+      const emoji = effectEmojis[layer * 12 + i];
+      emoji.style.left = (4 + positions[i] * 8 + randomInt(5)) + '%';
+      emoji.style.zIndex = layer;
+      emoji.style.setProperty('--face', randomInt(3) * 50 + '%');
+      emoji.style.setProperty('--size', (18 + layer * 10 + randomInt(10)) + 'px');
+      emoji.style.setProperty('--duration', (1700 - layer * 230 + randomInt(351)) + 'ms');
+      emoji.style.setProperty('--delay', (i * 60 + randomInt(141)) + 'ms');
+      emoji.style.setProperty('--drift', (randomInt(121) - 60) + 'px');
+      emoji.style.setProperty('--spin', (randomInt(121) - 60) + 'deg');
+    }
+  }
+}
+
+function showAnswerEffect(success) {
+  const effect = $('answer-effect');
+  effect.classList.toggle('is-error', !success);
+  $('answer-title').textContent = success ? 'Мужчина!' : 'Что за кал?';
+  effect.hidden = false;
+}
+
+function clearAnswerEffect() {
+  $('answer-effect').hidden = true;
+}
+
 function updateStats() {
   $('player').textContent = session.name;
   $('round').textContent = `${Math.min(round + 1, ROUNDS)} / ${ROUNDS}`;
@@ -50,6 +94,10 @@ function drawTarget(animate = false) {
 function drawOption(button, index, animate = false) {
   drawSquare(button.querySelector('.option__picture'), question.options[index],
     question.size, animate);
+  updateOptionLabel(button, index);
+}
+
+function updateOptionLabel(button, index) {
   const description = button.classList.contains('is-covered')
     ? 'часть скрыта, дважды нажмите правую кнопку мыши'
     : describeSquare(question.options[index], question.size);
@@ -199,7 +247,7 @@ function renderOptions() {
         const now = Date.now();
         if (now - lastRight <= 700) {
           button.classList.remove('is-covered');
-          drawOption(button, index);
+          updateOptionLabel(button, index);
           setFeedback('Фигура открыта.');
         }
         lastRight = now;
@@ -265,6 +313,7 @@ function checkTime() {
 function startRound() {
   stopTimers();
   clearSwap();
+  clearAnswerEffect();
   const config = LEVELS[level];
   locked = false;
   selected = -1;
@@ -281,6 +330,7 @@ function startRound() {
   $('rotate-compare').disabled = true;
   drawTarget();
   renderOptions();
+  prepareAnswerEffect();
   setFeedback('Выбери один квадрат.');
   deadline = Date.now() + config.time * 1000;
   $('timer').max = config.time;
@@ -329,7 +379,7 @@ function answer(index) {
     buttons[i].disabled = true;
     if (buttons[i].classList.contains('is-covered')) {
       buttons[i].classList.remove('is-covered');
-      drawOption(buttons[i], i);
+      updateOptionLabel(buttons[i], i);
     }
   }
   buttons[right].classList.add('is-correct');
@@ -337,17 +387,19 @@ function answer(index) {
   $('rotate').disabled = true;
   $('rotate-compare').disabled = true;
   $('confirm-answer').disabled = true;
-  setFeedback(success ? `Верно! +${config.reward}` :
-    `${index === -1 ? 'Время вышло' : 'Не совпало'}. −${config.penalty}. Ответ: ${right + 1}.`, !success);
+  setFeedback(success ? `Мужчина! +${config.reward}` :
+    `${index === -1 ? 'Время вышло.' : 'Что за кал?'} −${config.penalty}. Ответ: ${right + 1}.`, !success);
+  if (index >= 0) showAnswerEffect(success);
   nextId = setTimeout(() => {
     round++;
     if (round === ROUNDS) endLevel();
     else startRound();
-  }, 850);
+  }, index >= 0 ? 2900 : 850);
 }
 
 function endLevel() {
   stopTimers();
+  clearAnswerEffect();
   locked = true;
   const passed = correct >= REQUIRED;
   $('next-level').hidden = !passed || level === LEVELS.length - 1 || session.demo;
@@ -361,6 +413,7 @@ function finishGame(reason, destination = 'rating.html') {
   if (finished) return;
   stopTimers();
   clearSwap();
+  clearAnswerEffect();
   locked = true;
   finished = true;
   if (session.demo) destination = '../index.html';
@@ -388,6 +441,7 @@ function initGame() {
     return;
   }
   session.started = true;
+  initAnswerEffect();
   $('result').textContent = session.demo ? 'На главную' : 'К результатам';
   $('rotate').addEventListener('click', rotateTarget);
   $('rotate-compare').addEventListener('click', () => {

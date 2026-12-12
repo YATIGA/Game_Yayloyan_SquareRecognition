@@ -86,6 +86,20 @@ progress { width:100%; height:6px; flex:none; accent-color:var(--accent); }
 /* Круговое движение центра без дополнительного вращения рисунка. */
 @keyframes orbit { from { transform:rotate(0deg) translateX(var(--orbit,5px)) rotate(0deg); } to { transform:rotate(360deg) translateX(var(--orbit,5px)) rotate(-360deg); } }
 @keyframes turn { from { transform:rotate(-90deg); } to { transform:rotate(0); } }
+/* Реакция на ответ не занимает место в сетке и не перехватывает клики. */
+.answer-effect { position:fixed; inset:0; z-index:30; display:grid; place-items:center; overflow:hidden; contain:layout paint; pointer-events:none; color:var(--accent); --direction:1; --travel:calc(100dvh + 120px); }
+.answer-effect[hidden] { display:none; }
+.answer-effect.is-error { color:var(--red); --direction:-1; }
+.answer-effect strong { z-index:4; padding:12px 24px; border:2px solid currentColor; border-radius:14px; background:white; box-shadow:0 6px 24px #172b2633; font-size:clamp(1.6rem,5vw,3rem); animation:answer-pop .28s ease-out both; }
+.answer-effect span { position:absolute; top:-60px; width:calc(var(--size) * var(--emoji-scale,1)); aspect-ratio:1; background:url("../assets/emojis.png") var(--face) 0 / 300% 200% no-repeat; opacity:0; animation:emoji-flight var(--duration) linear var(--delay); }
+.answer-effect.is-error span { top:auto; bottom:-60px; background-position:var(--face) 100%; }
+/* Разная скорость, боковой дрейф, поворот и плавное исчезновение. */
+@keyframes emoji-flight {
+  0% { opacity:1; transform:translate3d(-50%,0,0) rotate(0); }
+  45% { opacity:.85; transform:translate3d(calc(-50% - var(--drift) * .35),calc(var(--travel) * var(--direction) * .45),0) rotate(calc(var(--spin) * .4)); }
+  100% { opacity:.15; transform:translate3d(calc(-50% + var(--drift)),calc(var(--travel) * var(--direction)),0) rotate(var(--spin)); }
+}
+@keyframes answer-pop { from { opacity:0; transform:scale(.85); } to { opacity:1; transform:scale(1); } }
 dialog { width:min(420px,90%); border:1px solid var(--line); border-radius:12px; padding:20px; color:inherit; }
 dialog::backdrop { background:#172b2699; }
 @media (min-width:650px) {
@@ -97,6 +111,7 @@ dialog::backdrop { background:#172b2699; }
   .game .panel { padding:10px; }
 }
 @media (max-width:420px) {
+  .answer-effect { --emoji-scale:.7; }
   .game-page { font-size:13px; }
   .game__heading h1 { font-size:1.15rem; }
   .game .panel { padding:4px; }
@@ -112,4 +127,6 @@ dialog::backdrop { background:#172b2699; }
 }
 @media (prefers-reduced-motion:reduce) {
   .option:not(:disabled) .option__picture,.square.is-turning { animation:none; }
+  .answer-effect span { display:none; }
+  .answer-effect strong { animation:none; }
 }

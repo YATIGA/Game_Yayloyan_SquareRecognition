@@ -28,13 +28,17 @@ function storage() {
 function setup() {
   const elements = new Map();
   const document = { getElementById(id) {
-    if (!elements.has(id)) elements.set(id, new Element());
+    if (!elements.has(id)) {
+      elements.set(id, new Element());
+      if (id === "answer-effect") elements.get(id).append(document.getElementById("answer-title"));
+    }
     return elements.get(id);
   }, createElement: () => new Element(), querySelectorAll: () => [], handlers: {}, addEventListener(name, handler) { this.handlers[name] = handler; } };
   let next;
   const context = vm.createContext({ document, assert, console, localStorage: storage(),
     sessionStorage: storage(), location: {}, alert() {}, confirm: () => true,
     matchMedia: () => ({matches: true}),
+    Image: class { decode() { return Promise.resolve(); } },
     setInterval: () => 1, clearInterval() {}, setTimeout: fn => { next = fn; return 2; },
     clearTimeout() { next = null; }, advance: () => { const fn = next; fn(); } });
   const run = s => vm.runInContext(s, context);
@@ -50,6 +54,7 @@ run(`
   function right() {
     return question.options.findIndex(s => squareKey(s, question.size) === squareKey(question.target, question.size));
   }
+  const originalEmojis = effectEmojis.slice();
   for (let l = 0; l < 3; l++) {
     for (let r = 0; r < 4; r++) {
       const pictures = Array.from($('options').children).map(button => button.children[0]);
@@ -97,7 +102,22 @@ run(`
         correctButton.handlers.contextmenu(event);
       }
       answer(right()); answer(right()); // Повторный ответ не начисляет баллы.
+      assert.equal($('answer-effect').hidden, false);
+      assert.equal($('answer-effect').children.length, 49);
+      assert.equal($('answer-effect').children[0].textContent, 'Мужчина!');
+      assert.ok(!$('answer-effect').classList.contains('is-error'));
+      const emojis = $('answer-effect').children.slice(1);
+      assert.ok(emojis.every((emoji, i) => emoji === originalEmojis[i]));
+      assert.ok(emojis.every(emoji => ['0%', '50%', '100%'].includes(emoji.style['--face'])));
+      for (let layer = 0; layer < 4; layer++) {
+        const group = emojis.filter(e => e.style.zIndex === layer);
+        assert.equal(group.length, 12);
+        assert.ok(group.every(e => parseInt(e.style['--size']) >= 18 + layer * 10));
+        assert.ok(group.every(e => parseInt(e.style['--delay']) + parseInt(e.style['--duration']) < 2900));
+      }
       advance();
+      assert.equal($('answer-effect').hidden, true);
+      assert.equal($('answer-effect').children.length, 49);
     }
     assert.equal(session.passed, l + 1);
     if (l < 2) $('next-level').handlers.click();
@@ -116,9 +136,17 @@ run(`
 `);
 const fail = setup();
 fail(`
-  answer(-1); advance();
+  answer(0 === question.options.findIndex(s => squareKey(s, question.size) === squareKey(question.target, question.size)) ? 1 : 0);
+  assert.equal($('answer-effect').hidden, false);
+  assert.equal($('answer-effect').children[0].textContent, 'Что за кал?');
+  assert.equal($('answer-effect').children.length, 49);
+  assert.ok($('answer-effect').classList.contains('is-error'));
+  advance();
+  assert.equal($('answer-effect').hidden, true);
   deadline = Date.now() - 1;
-  answer(0); advance(); // Даже клик после истечения времени даёт штраф.
+  answer(0); // Даже клик после истечения времени даёт штраф.
+  assert.equal($('answer-effect').hidden, true);
+  advance();
   answer(-1); advance(); answer(-1); advance();
   assert.equal(session.score, -20);
   assert.equal(session.passed, 0);
@@ -132,6 +160,8 @@ const early = setup();
 early(`
   answer(question.options.findIndex(s => squareKey(s, question.size) === squareKey(question.target, question.size)));
   $('finish').handlers.click();
+  assert.equal($('answer-effect').hidden, true);
+  assert.equal($('answer-effect').children.length, 49);
   assert.equal(getResults()[0].score, 10);
   assert.equal(getResults()[0].passed, 0);
   assert.equal(getResults()[0].reason, 'Досрочно завершено');
@@ -183,4 +213,4 @@ demo(`
   assert.equal(location.href, '../index.html');
   assert.equal(getResults().length, 0);
 `);
-console.log('OK: прохождение 3 уровней, 240 баллов, блок повтора, штрафы, таймаут, запрет перехода, досрочный выход, сохранение, изоляция демо, прыжки, качание, независимые повороты, раскрытие, копирование и обмен.');
+console.log('OK: прохождение 3 уровней, 240 баллов, блок повтора, штрафы, таймаут, запрет перехода, досрочный выход, сохранение, изоляция демо, прыжки, качание, независимые повороты, раскрытие, копирование, обмен и реакции на ответы.');
